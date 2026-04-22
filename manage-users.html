@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý tài khoản - TraCuuMaNghe Online</title>
+    <link rel="stylesheet" href="index.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .mgmt-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .user-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .user-table th,
+        .user-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .user-table th {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            border: none;
+            font-size: 0.85rem;
+        }
+
+        .btn-edit {
+            background: var(--primary);
+            color: white;
+            margin-right: 5px;
+        }
+
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+        }
+
+        .add-user-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body class="dark-mode">
+    <nav class="glass-header">
+        <div class="nav-content">
+            <div class="logo">TraCuuMaNghe<span>Online</span></div>
+            <div class="nav-links">
+                <a href="auto.html">Đánh mã</a>
+                <a href="admin.html">Dữ liệu</a>
+                <a href="manage-users.html" class="active">Tài khoản</a>
+                <a href="manage-history.html">Lịch sử</a>
+                <button onclick="logout()" class="btn-logout">Đăng xuất</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="mgmt-container">
+        <h1>Quản lý tài khoản</h1>
+        <p style="color:var(--text-muted); margin-bottom: 30px;">Quản trị viên có thể tạo mới và quản lý quyền truy cập
+            của các tỉnh.</p>
+
+        <div class="glass-panel add-user-bar">
+            <input type="text" id="new-username" placeholder="Username (v dụ: vinhlong_user)">
+            <input type="password" id="new-password" placeholder="Mật khẩu">
+            <input type="text" id="new-province" placeholder="Mã tỉnh (v dụ: 86)">
+            <select id="new-role">
+                <option value="user">Người dùng (Tỉnh)</option>
+                <option value="admin">Quản trị viên (Global)</option>
+            </select>
+            <button onclick="createUser()" class="primary-btn">Thêm mới</button>
+        </div>
+
+        <table class="user-table">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Tỉnh</th>
+                    <th>Vai trò</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody id="user-list">
+                <!-- Data will be loaded here -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('token');
+        if (!token) window.location.href = 'login.html';
+
+        async function loadUsers() {
+            const res = await fetch('/api/users', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const result = await res.json();
+            if (result.success) {
+                const tbody = document.getElementById('user-list');
+                tbody.innerHTML = result.data.map(user => `
+                    <tr>
+                        <td>${user.username}</td>
+                        <td>${user.province}</td>
+                        <td>${user.role}</td>
+                        <td>
+                            <button onclick="deleteUser('${user._id}')" class="action-btn btn-delete">Xóa</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } else {
+                alert('Không có quyền truy cập');
+                window.location.href = 'auto.html';
+            }
+        }
+
+        async function createUser() {
+            const username = document.getElementById('new-username').value;
+            const password = document.getElementById('new-password').value;
+            const province = document.getElementById('new-province').value;
+            const role = document.getElementById('new-role').value;
+
+            const res = await fetch('/api/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password, province, role })
+            });
+            const result = await res.json();
+            if (result.success) {
+                alert('Đã tạo tài khoản!');
+                loadUsers();
+            } else {
+                alert('Lỗi: ' + result.message);
+            }
+        }
+
+        async function deleteUser(id) {
+            if (!confirm('Xác nhận xóa tài khoản này?')) return;
+            const res = await fetch(`/api/users/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if ((await res.json()).success) loadUsers();
+        }
+
+        function logout() { localStorage.clear(); window.location.href = 'login.html'; }
+
+        loadUsers();
+    </script>
+</body>
+
+</html>

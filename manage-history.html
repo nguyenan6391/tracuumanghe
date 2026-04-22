@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý lịch sử - TraCuuMaNghe Online</title>
+    <link href="fonts/inter.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="auto.css">
+    <style>
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .badge-shared {
+            background: rgba(16, 185, 129, 0.15);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        .badge-private {
+            background: rgba(245, 158, 11, 0.15);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+    </style>
+</head>
+
+<body data-theme="light">
+    <nav class="top-nav">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+                <span>Hệ Thống Tra Cứu</span>
+            </a>
+            <div class="nav-links">
+                <a href="auto.html">Đánh mã</a>
+                <a href="admin.html">Dữ liệu</a>
+                <a id="nav-users" href="manage-users.html" style="display:none">Tài khoản</a>
+                <a href="manage-history.html" class="active">Lịch sử</a>
+                <button onclick="logout()" class="btn-logout">Đăng xuất</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="app-container wide">
+        <header class="glass-header">
+            <div class="header-top">
+                <h1 id="app-title">
+                    <svg class="header-icon" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    Quản Lý Dữ Liệu Lịch Sử
+                </h1>
+                <div class="header-actions">
+                    <button id="theme-toggle" class="icon-btn" aria-label="Đổi giao diện" title="Đổi giao diện">
+                        <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>
+                        <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    </button>
+                    <input type="file" id="file-bulk-import" style="display:none" accept=".xlsx" onchange="handleBulkImport(this)">
+                    <button class="btn btn-primary" onclick="document.getElementById('file-bulk-import').click()">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        Nạp Dữ Liệu Excel
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Data Source Status Bar to describe functionality -->
+            <div class="data-status-bar" style="margin-bottom: 0;">
+                <p style="margin:0; font-size: 0.95rem; color: var(--text-muted);">
+                    Xem và quản lý các bản ghi đã được đánh mã thành công. Các bản ghi này sẽ được dùng làm dữ liệu huấn luyện cho hệ thống AI dự đoán tự động.
+                </p>
+            </div>
+        </header>
+
+        <main class="main-content glass-panel" style="padding: var(--spacing-lg);">
+            <div class="table-container" style="margin-top: 0;">
+                <table id="batch-table" style="font-size: 0.9rem;">
+                    <thead>
+                        <tr>
+                            <th>Mô tả công việc / Chức danh</th>
+                            <th>Mã Nghề</th>
+                            <th>Mã Ngành</th>
+                            <th>Phạm vi Tỉnh</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-list">
+                        <!-- Data loaded here -->
+                        <tr><td colspan="6" style="text-align:center; padding: 40px; color: var(--text-muted);">Đang tải dữ liệu...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+        
+        <footer class="app-footer">
+            <p>Hệ thống Đánh Mã Tự Động &copy; 2026 — Dữ liệu Lịch sử</p>
+        </footer>
+    </div>
+
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <script>
+        // THEME LOGIC
+        const themeToggle = document.getElementById('theme-toggle');
+        const sunIcon = document.querySelector('.sun-icon');
+        const moonIcon = document.querySelector('.moon-icon');
+        let currentTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', currentTheme);
+        updateThemeIcon(currentTheme);
+        themeToggle.addEventListener('click', () => {
+            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            localStorage.setItem('theme', currentTheme);
+            updateThemeIcon(currentTheme);
+        });
+        function updateThemeIcon(t) {
+            sunIcon.style.display = t === 'dark' ? 'none' : 'block';
+            moonIcon.style.display = t === 'dark' ? 'block' : 'none';
+        }
+
+        const token = localStorage.getItem('token');
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        if (!token) window.location.href = 'login.html';
+        if (user.role === 'admin') document.getElementById('nav-users').style.display = 'inline-block';
+
+        function getCol(row, possibleKeys) {
+            const keys = Object.keys(row);
+            for (const pk of possibleKeys) {
+                const exactMatch = keys.find(k => k.trim().toLowerCase() === pk.toLowerCase());
+                if (exactMatch) return String(row[exactMatch]).trim();
+                const prefixMatch = keys.find(k => k.trim().toLowerCase().startsWith(pk.toLowerCase() + '.') || 
+                                                   k.trim().toLowerCase().startsWith(pk.toLowerCase() + ' '));
+                if (prefixMatch) return String(row[prefixMatch]).trim();
+            }
+            return '';
+        }
+
+        async function handleBulkImport(input) {
+            if (!input.files[0]) return;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, { type: 'array' });
+                const rows = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
+
+                // Map columns intelligently based on prefixes
+                const mappedRows = rows.map(r => ({
+                    p39: getCol(r, ['p39']),
+                    p40: getCol(r, ['p40']),
+                    p41: getCol(r, ['p41']),
+                    p42: getCol(r, ['p42']),
+                    p43: getCol(r, ['p43']),
+                    p49: getCol(r, ['p49']),
+                    maNghe: getCol(r, ['p40b', 'mã nghề', 'ma nghe']),
+                    maNganh: getCol(r, ['p42b', 'mã ngành', 'ma nganh'])
+                })).filter(r => r.p39 && (r.maNghe || r.maNganh));
+
+                if (confirm(`Tìm thấy ${mappedRows.length} bản ghi hợp lệ. Bắt đầu nạp vào Database?`)) {
+                    try {
+                        const res = await fetch('/api/history/bulk', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${token}`
+                            },
+                            body: JSON.stringify({ rows: mappedRows })
+                        });
+                        
+                        if (!res.ok) {
+                            throw new Error(`Server responded with status ${res.status}`);
+                        }
+                        
+                        const result = await res.json();
+                        if (result.success) {
+                            alert('Đã nạp thành công!');
+                            loadHistory();
+                        } else {
+                            alert('Lỗi: ' + result.message);
+                        }
+                    } catch (err) {
+                        console.error(err);
+                        alert('Đã xảy ra lỗi khi nạp dữ liệu: ' + err.message + '. Có thể do file quá lớn hoặc lỗi kết nối mạng.');
+                    }
+                }
+                input.value = '';
+            };
+            reader.readAsArrayBuffer(input.files[0]);
+        }
+
+        async function loadHistory() {
+            const res = await fetch('/api/history', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const result = await res.json();
+            if (result.success) {
+                const tbody = document.getElementById('history-list');
+                if (result.data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 40px; color: var(--text-muted);">Chưa có dữ liệu lịch sử nào được xác nhận.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = result.data.map(item => `
+                    <tr>
+                        <td><strong style="color:var(--text-primary)">${item.p39}</strong><br><small style="color:var(--text-muted)">${item.p40 || 'Không có mô tả'}</small></td>
+                        <td><span style="font-family: monospace; padding: 4px 8px; background: rgba(var(--primary-rgb), 0.1); border-radius: 4px;">${item.maNghe || '-'}</span></td>
+                        <td><span style="font-family: monospace; padding: 4px 8px; background: rgba(var(--primary-rgb), 0.1); border-radius: 4px;">${item.maNganh || '-'}</span></td>
+                        <td>${item.province || '-'}</td>
+                        <td>
+                            <span class="badge ${item.isPublic ? 'badge-shared' : 'badge-private'}">
+                                ${item.isPublic ? 'Dùng chung' : 'Cá nhân'}
+                            </span>
+                        </td>
+                        <td>
+                            <button onclick="togglePublic('${item._id}')" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;">
+                                ${item.isPublic ? 'Thu hồi' : 'Chia sẻ Tỉnh'}
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        async function togglePublic(id) {
+            const res = await fetch(`/api/history/${id}/public`, {
+                method: 'PATCH',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if ((await res.json()).success) loadHistory();
+        }
+
+        function logout() { localStorage.clear(); window.location.href = 'login.html'; }
+        
+        // Auto load
+        loadHistory();
+    </script>
+</body>
+</html>

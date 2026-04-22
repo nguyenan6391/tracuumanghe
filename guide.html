@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hướng Dẫn Sử Dụng Hệ Thống</title>
+    <link href="fonts/inter.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .guide-section {
+            background: var(--panel-bg);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            border: 1px solid var(--panel-border);
+            margin-bottom: var(--spacing-lg);
+        }
+        .guide-section h2 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary);
+            font-size: 1.3rem;
+            margin-bottom: var(--spacing-md);
+        }
+        .step-list {
+            list-style: none;
+        }
+        .step-item {
+            display: flex;
+            gap: 16px;
+            margin-bottom: var(--spacing-md);
+        }
+        .step-num {
+            width: 28px;
+            height: 28px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+            font-size: 0.9rem;
+        }
+        .step-content h3 {
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+        .step-content p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        .tip-box {
+            background: var(--primary-light);
+            border-left: 4px solid var(--primary);
+            padding: var(--spacing-md);
+            border-radius: 4px;
+            margin-top: 10px;
+            font-size: 0.88rem;
+        }
+        .bookmarklet-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--primary);
+            color: white !important;
+            padding: 10px 20px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 15px rgba(var(--primary-rgb), 0.3);
+            transition: var(--transition);
+            cursor: move;
+        }
+        .bookmarklet-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(var(--primary-rgb), 0.4);
+            filter: brightness(1.1);
+        }
+    </style>
+</head>
+<body>
+    <nav class="top-nav">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                <span>Hệ Thống Tra Cứu</span>
+            </a>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-item">Tra Cứu</a>
+                <a href="auto.html" class="nav-item">🔥 Đánh Mã Tự Động</a>
+                <a href="admin.html" class="nav-item">🛠 Quản Lý Mô Tả</a>
+                <a href="abbreviations.html" class="nav-item">📝 Từ Viết Tắt</a>
+                <a href="guide.html" class="nav-item active">❓ Hướng Dẫn</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="app-container">
+        <header style="text-align: center; margin: 20px 0 40px;">
+            <h1 style="font-size: 2.2rem;">Hướng Dẫn Sử Dụng</h1>
+            <p style="color: var(--text-muted);">Sổ tay hướng dẫn vận hành hệ thống tra cứu và đánh mã tự động.</p>
+        </header>
+
+        <section class="guide-section glass-panel">
+            <h2>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                1. Tra Cứu Mã (Đơn Lẻ)
+            </h2>
+            <div class="step-list">
+                <div class="step-item">
+                    <div class="step-num">1</div>
+                    <div class="step-content">
+                        <h3>Nhập từ khóa</h3>
+                        <p>Nhập tên công việc hoặc sản phẩm dịch vụ vào ô tìm kiếm. Hệ thống sẽ tự động tìm kiếm trong danh mục chuẩn GSO và danh mục mô tả đặc thù.</p>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">2</div>
+                    <div class="step-content">
+                        <h3>Xem kết quả</h3>
+                        <p>Kết quả sẽ hiển thị dạng phân cấp (Cấp 1 -> Cấp 4). Các từ khớp với từ khóa sẽ được tô đậm màu xanh.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="guide-section glass-panel">
+            <h2>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+                2. Đánh Mã Tự Động (Batch Processing)
+            </h2>
+            <div class="step-list">
+                <div class="step-item">
+                    <div class="step-num">1</div>
+                    <div class="step-content">
+                        <h3>Chuẩn bị File Excel</h3>
+                        <p>Sử dụng file Excel có các tiêu đề cột chuẩn (P16, P39, P40, P41, P42, P43, P49).</p>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">2</div>
+                    <div class="step-content">
+                        <h3>Nạp file và Chờ xử lý</h3>
+                        <p>Kéo thả file vào khu vực tải lên. Máy sẽ xử lý hàng ngàn dòng trong vài giây.</p>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">3</div>
+                    <div class="step-content">
+                        <h3>Kiểm tra & Sửa sai</h3>
+                        <p>Các dòng có độ tin cậy thấp (< 50%) sẽ được tô màu đỏ. Bạn có thể sửa trực tiếp trên bảng rồi bấm **Tải xuống kết quả**.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="tip-box">
+                <strong>Mẹo:</strong> Sau khi sửa sai, hãy bấm nút <strong>"Lưu Dữ Liệu Sửa Sai"</strong> để máy cập nhật vào bộ nhớ học tập, lần sau máy sẽ không đoán sai dòng đó nữa.
+            </div>
+        </section>
+
+        <section class="guide-section glass-panel">
+            <h2>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                3. Quản Lý Từ Viết Tắt & Mô Tả
+            </h2>
+            <p style="color: var(--text-muted); margin-bottom: 12px;">Hệ thống cho phép bạn tùy biến để phù hợp với ngôn ngữ địa phương:</p>
+            <ul style="margin-left: 24px; color: var(--text-muted);">
+                <li><strong>Mô tả đặc thù:</strong> Lưu các tên nghề "lạ" mà danh mục gốc không có.</li>
+                <li><strong>Từ viết tắt:</strong> Giúp máy hiểu các từ như "cccd" là "căn cước công dân".</li>
+            </ul>
+        </section>
+
+        <section class="guide-section glass-panel">
+            <h2>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                4. Công cụ hỗ trợ (Bookmarklet)
+            </h2>
+            <p style="color: var(--text-muted); margin-bottom: 16px;">
+                Đây là công cụ giúp bạn <strong>Xuất dữ liệu</strong> từ trang Điều tra lao động việc làm sang Excel (để mang vào trang này đánh mã) và <strong>Nhập ngược lại</strong> kết quả sau khi đã có mã.
+            </p>
+            
+            <div class="step-list">
+                <div class="step-item">
+                    <div class="step-num">!</div>
+                    <div class="step-content">
+                        <h3>Cách cài đặt (Chỉ dùng trên Máy tính)</h3>
+                        <p>1. Hiển thị "Thanh dấu trang" trên trình duyệt (Ctrl + Shift + B).</p>
+                        <p>2. Nhấn giữ chuột vào nút màu xanh dưới đây và <strong>Kéo thả</strong> nó lên Thanh dấu trang.</p>
+                        <div style="margin-top: 15px;">
+                            <a class="bookmarklet-btn" href='javascript:(function(){function e(t){if("undefined"==typeof XLSX){var n=document.createElement("script");n.src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js",n.onload=t,document.head.appendChild(n)}else t()}function t(){var e=document.getElementById("dataTablesMember");if(!e)return alert("Vui lòng nhấn %27Xem%27!");var t=document.querySelector(".dataTables_scrollHead table"),n=t?Array.from(t.querySelectorAll("th")).map((e=>e.innerText.trim())):[],o=Array.from(e.querySelectorAll("tbody tr")).map((e=>Array.from(e.querySelectorAll("td")).map((e=>e.innerText.trim())))),r=[n,...o],a=XLSX.utils.book_new(),u=XLSX.utils.aoa_to_sheet(r);XLSX.utils.book_append_sheet(a,u,"Data"),XLSX.writeFile(a,"DuLieu_Xuat_"+Date.now()+".xlsx")}function n(){var e=document.createElement("input");e.type="file",e.accept=".xlsx,.xls",e.onchange=function(t){var n=new FileReader;n.onload=function(e){var t=new Uint8Array(e.target.result),n=XLSX.read(t,{type:"array"}),o=n.Sheets[n.SheetNames[0]],r=XLSX.utils.sheet_to_json(o),a=0;r.forEach((function(e){var t=(e.IDHO||"").toString()+(e.IDTV||"").toString();e.P40B&&u("C35B_"+t,e.P40B)&&a++,e.P42B&&u("C37B_"+t,e.P42B)&&a++})),alert("Đã nhập thành công "+a+" ô dữ liệu.")},n.readAsArrayBuffer(t.target.files[0])},e.click()}function u(e,t){var n=document.getElementById(e);return!!n&&(n.innerText=t,n.style.backgroundColor="#ccffcc",n.style.border="1px solid green",n.dispatchEvent(new Event("input",{bubbles:!0})),n.dispatchEvent(new Event("blur",{bubbles:!0})),!0)}confirm("Nhấn OK để XUẤT Excel\nNhấn CANCEL để NHẬP Excel")?e(t):e(n)})();'>🚀 Xuất/Nhập Dữ Liệu</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">?</div>
+                    <div class="step-content">
+                        <h3>Cách sử dụng</h3>
+                        <p>1. Mở trang <strong>Điều tra lao động việc làm</strong> (nơi có danh sách thành viên).</p>
+                        <p>2. Nhấn vào nút "Dấu trang" bạn vừa kéo lên.</p>
+                        <p>3. Chọn <strong>OK</strong> để xuất Excel, hoặc <strong>Cancel</strong> để chọn file Excel đã đánh mã xong để nhập vào.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="app-footer">
+            <p>© 2026 Hệ Thống Tra Cứu Quốc Gia. Thiết kế bởi Antigravity.</p>
+        </footer>
+    </div>
+</body>
+</html>

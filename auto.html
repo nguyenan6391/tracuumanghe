@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đánh Mã Tự Động</title>
+    <meta name="description"
+        content="Hệ thống tự động gợi ý mã nghề và mã ngành VSIC dựa trên AI học từ lịch sử dữ liệu.">
+    <link href="fonts/inter.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="auto.css">
+</head>
+
+<body data-theme="light">
+    <nav class="top-nav">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+                <span>Hệ Thống Tra Cứu</span>
+            </a>
+            <div class="nav-links">
+                <a href="auto.html" class="active">Đánh mã</a>
+                <a href="admin.html">Dữ liệu</a>
+                <a id="nav-users" href="manage-users.html" style="display:none">Tài khoản</a>
+                <a href="manage-history.html">Lịch sử</a>
+                <button onclick="logout()" class="btn-logout">Đăng xuất</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="app-container wide">
+        <header class="glass-header">
+            <div class="header-top">
+                <h1 id="app-title">
+                    <svg class="header-icon" xmlns="http://www.w3.org/2000/svg" width="28" height="28"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+                    </svg>
+                    Đánh Mã Ngành Nghề Tự Động
+                </h1>
+                <div class="header-actions">
+                    <button id="theme-toggle" class="icon-btn" aria-label="Đổi giao diện" title="Đổi giao diện">
+                        <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>
+                        <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- No more data-status-bar needed since history is from DB automatically -->
+
+            <!-- Mode Tabs -->
+            <div class="nav-tabs" style="margin-bottom: 0;">
+                <button class="nav-tab active" id="tab-single" onclick="switchMode('single')">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                    </svg>
+                    Tra Từng Phiếu
+                </button>
+                <button class="nav-tab" id="tab-batch" onclick="switchMode('batch')">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
+                        <polyline points="13 2 13 9 20 9"></polyline>
+                        <line x1="9" y1="14" x2="15" y2="14"></line>
+                        <line x1="9" y1="18" x2="15" y2="18"></line>
+                    </svg>
+                    Xử Lý Hàng Loạt
+                </button>
+            </div>
+        </header>
+
+        <main class="main-content glass-panel" style="padding: var(--spacing-lg);">
+
+            <div class="scope-selector glass-panel"
+                style="margin-bottom: 20px; padding: 15px; display: flex; align-items: center; gap: 20px;">
+                <span style="font-weight: 600; color: var(--text-muted);">Kho dữ liệu lịch sử:</span>
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                    <input type="checkbox" id="scope-personal" checked> Cá nhân
+                </label>
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                    <input type="checkbox" id="scope-province" checked> Tỉnh (Dùng chung)
+                </label>
+                <label id="scope-global-wrapper"
+                    style="display: none; align-items: center; gap: 8px; cursor: pointer;">
+                    <input type="checkbox" id="scope-global"> Toàn quốc (Global)
+                </label>
+            </div>
+
+            <!-- === SINGLE MODE === -->
+            <div id="mode-single">
+                <div class="search-grid">
+                    <!-- Left: Input Form -->
+                    <div class="input-section">
+                        <h2 class="section-title">Thông tin Phiếu Điều Tra</h2>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <span class="label-badge label-info">C16</span>
+                                Trình độ học vấn cao nhất <small style="color:var(--text-muted); font-weight:400">(hỗ
+                                    trợ dự đoán mã nghề)</small>
+                            </label>
+                            <select id="p16" class="form-control" onchange="onFormChange()">
+                                <option value="">-- Chọn trình độ --</option>
+                                <option value="Tiến sĩ">Tiến sĩ</option>
+                                <option value="Thạc sĩ">Thạc sĩ</option>
+                                <option value="Đại học">Đại học</option>
+                                <option value="Cao đẳng">Cao đẳng</option>
+                                <option value="Trung cấp">Trung cấp</option>
+                                <option value="Sơ cấp/Giấy phép lái xe ô tô">Sơ cấp / GPLX ô tô</option>
+                                <option value="Không có bằng cấp">Không có bằng cấp</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <span class="label-badge label-primary">C39</span>
+                                Mô tả công việc chính <span class="label-required">*</span>
+                            </label>
+                            <textarea id="p39" class="form-control auto-textarea"
+                                placeholder="VD: Trồng lúa, làm cỏ cấy lúa mướn, dạy học tiểu học..." rows="3"
+                                oninput="onFormChange()"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <span class="label-badge label-primary">C40</span>
+                                Chức danh công việc
+                            </label>
+                            <input type="text" id="p40" class="form-control"
+                                placeholder="VD: Nông dân, Giáo viên, Tài xế..." oninput="onFormChange()">
+                        </div>
+
+                        <div class="form-divider">
+                            <span>Thông tin Cơ sở làm việc</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <span class="label-badge label-secondary">C41</span>
+                                Tên cơ sở
+                            </label>
+                            <input type="text" id="p41" class="form-control"
+                                placeholder="VD: Hộ NLTS, Trường Tiểu học Phước Hưng..." oninput="onFormChange()">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <span class="label-badge label-secondary">C42</span>
+                                Hoạt động/sản phẩm chính của cơ sở <span class="label-required">*</span>
+                            </label>
+                            <textarea id="p42" class="form-control auto-textarea"
+                                placeholder="VD: Trồng lúa, Giáo dục tiểu học, Bán buôn phân bón..." rows="2"
+                                oninput="onFormChange()"></textarea>
+                        </div>
+
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <span class="label-badge label-info">C43</span>
+                                    Loại hình cơ sở
+                                </label>
+                                <select id="p43" class="form-control" onchange="onFormChange()">
+                                    <option value="">-- Chọn loại hình --</option>
+                                    <option value="nlts">Hộ NLTS</option>
+                                    <option value="cathi">Cơ sở SXKD cá thể</option>
+                                    <option value="canhan">Cá nhân làm tự do</option>
+                                    <option value="htx">Hợp tác xã</option>
+                                    <option value="dnnn">Doanh nghiệp Nhà nước</option>
+                                    <option value="dntn">Doanh nghiệp tư nhân</option>
+                                    <option value="dnngoai">Doanh nghiệp nước ngoài</option>
+                                    <option value="sncl">Đơn vị sự nghiệp Nhà nước</option>
+                                    <option value="snncl">Đơn vị sự nghiệp ngoài CL</option>
+                                    <option value="cqnn">Cơ quan lập pháp/hành pháp/tư pháp</option>
+                                    <option value="ctxh">Tổ chức chính trị - xã hội</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <span class="label-badge label-info">C49</span>
+                                    Vai trò
+                                </label>
+                                <select id="p49" class="form-control" onchange="onFormChange()">
+                                    <option value="">-- Chọn vai trò --</option>
+                                    <option value="chuco">Chủ cơ sở (có thuê LĐ)</option>
+                                    <option value="tulam">Tự làm</option>
+                                    <option value="xavien">Xã viên HTX</option>
+                                    <option value="giupgia">Giúp đỡ công việc SXKD của GĐ</option>
+                                    <option value="lamcong">Làm công ăn lương</option>
+                                    <option value="thohoc">Thợ học nghề/học việc/thực tập</option>
+                                    <option value="giuptn">Giúp đỡ thành viên GĐ làm cho người khác</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="btn-group" style="margin-top: var(--spacing-lg);">
+                            <button class="btn btn-primary" onclick="predict()" id="btn-predict">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                                </svg>
+                                Dự Đoán Mã
+                            </button>
+                            <button class="btn btn-secondary" onclick="clearForm()">Xóa Form</button>
+                        </div>
+                    </div>
+
+                    <!-- Right: Results -->
+                    <div class="result-section" id="result-section">
+                        <div class="result-placeholder" id="result-placeholder">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                            </svg>
+                            <p>Nhập thông tin phiếu và bấm<br><strong>Dự Đoán Mã</strong> để xem kết quả</p>
+                        </div>
+
+                        <div id="result-content" style="display:none;">
+                            <!-- Mã Nghề Result -->
+                            <div class="result-block" id="result-nghe">
+                                <div class="result-block-header">
+                                    <span class="result-block-icon">💼</span>
+                                    <h3>Gợi ý Mã Nghề (C39 + C40)</h3>
+                                </div>
+                                <div id="nghe-suggestions"></div>
+                                <div class="confirmed-display" id="nghe-confirmed" style="display:none;"></div>
+                            </div>
+
+                            <!-- Mã Ngành Result -->
+                            <div class="result-block" id="result-nganh">
+                                <div class="result-block-header">
+                                    <span class="result-block-icon">🏭</span>
+                                    <h3>Gợi ý Mã Ngành VSIC (C41 + C42)</h3>
+                                </div>
+                                <div id="nganh-suggestions"></div>
+                                <div class="confirmed-display" id="nganh-confirmed" style="display:none;"></div>
+                            </div>
+
+                            <div class="save-confirm-bar" id="save-confirm-bar" style="display:none;">
+                                <p>Bạn đã xác nhận mã. Bấm <strong>Lưu & Học thêm</strong> để bổ sung vào kho lịch sử.
+                                </p>
+                                <button class="btn btn-primary" onclick="saveToHistory()">💾 Lưu & Học thêm</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- === BATCH MODE === -->
+            <div id="mode-batch" style="display:none;">
+                <div class="batch-container">
+                    <div class="batch-upload-area" id="batch-upload-area">
+                        <label for="batch-file-input" class="batch-upload-label">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            <strong>Kéo thả file Excel vào đây</strong>
+                            <span>hoặc click để chọn file</span>
+                            <small>Hỗ trợ định dạng .xlsx — Cấu trúc cột giống file Sample.xlsx</small>
+                        </label>
+                        <input type="file" id="batch-file-input" accept=".xlsx" style="display:none"
+                            onchange="loadBatchFile(this)">
+                    </div>
+
+                    <div class="batch-legend">
+                        <span class="legend-item"><span class="legend-dot" style="background:#16a34a;"></span> Tin cậy ≥
+                            80%</span>
+                        <span class="legend-item"><span class="legend-dot" style="background:#d97706;"></span> Tin cậy
+                            50–79% (cần kiểm tra)</span>
+                        <span class="legend-item"><span class="legend-dot" style="background:#dc2626;"></span> Tin cậy
+                            &lt; 50% (cần tra thủ công)</span>
+                    </div>
+
+                    <div id="batch-progress" style="display:none;" class="batch-progress-wrap">
+                        <div class="batch-progress-bar">
+                            <div class="batch-progress-fill" id="batch-progress-fill"></div>
+                        </div>
+                        <span id="batch-progress-text">Đang xử lý...</span>
+                    </div>
+
+                    <div id="batch-result-wrap" style="display:none;">
+                        <div class="batch-summary" id="batch-summary"></div>
+                        <div class="batch-actions">
+                            <button class="btn btn-primary" onclick="downloadBatchResult()">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                                </svg>
+                                Tải xuống Kết quả (.xlsx)
+                            </button>
+                            <div style="flex:1"></div>
+                            <button class="btn btn-secondary" onclick="exportCustomTrainingData()">Lưu kết quả sửa sai vào Lịch sử (Cộng dồn)</button>
+                        </div>
+
+                        <div class="table-container" style="margin-top: var(--spacing-md);">
+                            <table id="batch-table" style="font-size: 0.85rem;">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>C39 - Công việc</th>
+                                        <th>C40 - Chức danh</th>
+                                        <th>C42 - HĐ chính cơ sở</th>
+                                        <th>Mã Nghề <br><small>Gợi ý 1</small></th>
+                                        <th>Tên Nghề</th>
+                                        <th>Tin cậy</th>
+                                        <th
+                                            style="background: rgba(var(--primary-rgb), 0.05); color: var(--text-secondary)">
+                                            Gợi ý 2 <br><small>(Nghề)</small></th>
+                                        <th>Mã Ngành <br><small>Gợi ý 1</small></th>
+                                        <th>Tên Ngành</th>
+                                        <th>Tin cậy</th>
+                                        <th
+                                            style="background: rgba(var(--primary-rgb), 0.05); color: var(--text-secondary)">
+                                            Gợi ý 2 <br><small>(Ngành)</small></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="batch-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="app-footer">
+            <p>Hệ thống Đánh Mã Tự Động &copy; 2026 — Học từ dữ liệu lịch sử, cải thiện liên tục</p>
+        </footer>
+    </div>
+
+    <div id="toast" class="toast">Đã lưu!</div>
+
+    <script src="libs/xlsx.full.min.js"></script>
+    <script src="tu_viet_tat.js"></script>
+    <script src="custom_data.js"></script>
+    <script src="auto.js"></script>
+</body>
+
+</html>

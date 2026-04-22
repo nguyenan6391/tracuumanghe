@@ -1,0 +1,9 @@
+node_modules/
+.env
+*.log
+Sample_VSIC2025.xlsx
+data-manghe.xlsx
+data-manganh.xlsx
+*.bat
+custom_data.js
+tu_viet_tat.js

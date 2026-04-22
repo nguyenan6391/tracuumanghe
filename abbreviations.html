@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Từ Viết Tắt</title>
+    <link href="fonts/inter.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .page-header {
+            margin-bottom: var(--spacing-lg);
+        }
+        .search-nav {
+            margin-bottom: var(--spacing-md);
+        }
+        .table-card {
+            background: var(--panel-bg);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--panel-border);
+            padding: var(--spacing-lg);
+        }
+        .btn-add {
+            background: var(--primary);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: var(--spacing-md);
+        }
+        .btn-add:hover { background: var(--primary-hover); }
+        
+        .abb-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--item-border);
+            border-radius: 6px;
+            background: var(--search-bg);
+            color: var(--text-main);
+        }
+        .abb-input:focus { border-color: var(--primary); outline: none; }
+        
+        .footer-actions {
+            margin-top: var(--spacing-lg);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <nav class="top-nav">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                <span>Hệ Thống Tra Cứu</span>
+            </a>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-item">Tra Cứu</a>
+                <a href="auto.html" class="nav-item">🔥 Đánh Mã Tự Động</a>
+                <a href="admin.html" class="nav-item">🛠 Quản Lý Mô Tả</a>
+                <a href="abbreviations.html" class="nav-item active">📝 Từ Viết Tắt</a>
+                <a href="guide.html" class="nav-item">❓ Hướng Dẫn</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="app-container">
+        <header class="page-header">
+            <h1 style="font-size: 1.8rem; margin-top: 10px;">Quản Lý Từ Điển Viết Tắt</h1>
+            <p style="color: var(--text-muted);">Các từ này sẽ được hệ thống tự động thay thế khi người dùng tra cứu để tăng xác suất đoán đúng.</p>
+        </header>
+
+        <div class="table-card glass-panel">
+            <button class="btn-add" onclick="addNewRow()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Thêm Từ Mới
+            </button>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 25%;">Từ Viết Tắt (Gốc)</th>
+                        <th>Nghĩa Đầy Đủ (Thay thế)</th>
+                        <th class="action-cell"></th>
+                    </tr>
+                </thead>
+                <tbody id="abb-list">
+                    <!-- Javascript will render rows here -->
+                </tbody>
+            </table>
+
+            <div class="footer-actions">
+                <button class="btn btn-secondary" onclick="resetTable()">Hoàn Tác</button>
+                <button class="btn btn-primary" onclick="saveData()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                    Lưu Toàn Bộ Cây
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">Đã lưu thành công!</div>
+
+    <script src="tu_viet_tat.js"></script>
+    <script>
+        const tableBody = document.getElementById('abb-list');
+
+        function renderRows() {
+            tableBody.innerHTML = '';
+            // DICTIONARY comes from tu_viet_tat.js
+            for (const [key, value] of Object.entries(DICTIONARY)) {
+                addRow(key, value);
+            }
+        }
+
+        function addRow(key = '', value = '') {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><input type="text" class="abb-input key-input" value="${key}" placeholder="vd: cccd"></td>
+                <td><input type="text" class="abb-input value-input" value="${value}" placeholder="vd: can cuoc cong dan"></td>
+                <td class="action-cell">
+                    <button class="btn-icon-small delete" onclick="this.closest('tr').remove()" title="Xóa">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                    </button>
+                </td>
+            `;
+            tableBody.appendChild(tr);
+        }
+
+        function addNewRow() {
+            addRow();
+            const lastRowInputs = tableBody.lastElementChild.querySelectorAll('input');
+            lastRowInputs[0].focus();
+        }
+
+        function resetTable() {
+            if (confirm('Bạn có chắc muốn hủy các thay đổi chưa lưu?')) {
+                renderRows();
+            }
+        }
+
+        async function saveData() {
+            const rows = tableBody.querySelectorAll('tr');
+            const data = {};
+            rows.forEach(row => {
+                const key = row.querySelector('.key-input').value.trim().toLowerCase();
+                const val = row.querySelector('.value-input').value.trim().toLowerCase();
+                if (key && val) {
+                    data[key] = val;
+                }
+            });
+
+            try {
+                const res = await fetch('/api/saveAbbreviations', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                if (result.success) {
+                    showToast('✅ Đã lưu danh mục từ viết tắt vào hệ thống!');
+                    // Update the local DICTIONARY object so it stays in sync
+                    window.DICTIONARY = data;
+                } else {
+                    alert('Lỗi khi lưu!');
+                }
+            } catch (err) {
+                alert('Server không phản hồi!');
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Initialize
+        renderRows();
+    </script>
+</body>
+</html>
